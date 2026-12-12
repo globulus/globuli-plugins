@@ -54,6 +54,9 @@ asks the maintainer.
    --project $GLOBULI_PROJECT` every few minutes. Each line is something to act on
    (`## Watching`). The status page is at http://127.0.0.1:4747/ at all times, even
    while the daemon is down (D-421).
+   Then sign on: `globuli driver on` (D-986). It prints what you take over: the
+   maintainer's orders in force, the unfinished job, the last hand-off's note, what waits
+   (`## The driver's seat`).
 1. `globuli_brief`: where things stand and what needs doing. Every session starts here.
 2. `globuli_attention`: everything that waits for the maintainer, each with what was
    asked, its options and the exact command for each (`limit`, `offset` to page).
@@ -71,6 +74,27 @@ asks the maintainer.
 
 Without the tools: `globuli brief --project $GLOBULI_PROJECT` and `globuli status
 --project $GLOBULI_PROJECT` say the same on the command line; `globuli note list`.
+
+## The driver's seat (D-986)
+
+One session drives a project on a machine. Where `driver.check` is on, the daemon alerts
+the maintainer when that session is gone, has no watch armed, or leaves something waiting
+for 15 minutes. Claude Code's session is known by itself; another CLI's names itself in
+its shell, the same each time: `export GLOBULI_DRIVER_SESSION=<a name>`. A session's
+memory dies with it, so what the next one needs is in the seat:
+- **The maintainer's instructions, as they give them:** `globuli driver order "<their
+  words>" --until <time>`, before you act on them.
+- **A job of several steps:** `globuli driver doing "<the job and its steps>"` before the
+  first, `globuli driver doing --clear` after the last.
+- **A wait that is theirs, or on purpose:** `globuli driver leave <ID> --why "<text>"`.
+  Everything else that waits is yours to deal with within those 15 minutes.
+- **You stop driving:** `globuli driver off --note "<what is open>"`.
+- **Globuli says another session drives** (a refused command, a `DRIVER` line of the
+  watch): stop acting on the project, also on GitHub, which Globuli can't block. Only the
+  maintainer's word takes the seat back: `globuli driver on --take-over`.
+
+On 2026-12-10 at 22:02Z IvERP's driver was killed with its watches: a notes PR stood ready
+for 10 h 13 min, and the orders for the night were gone with the session.
 
 ## Which tool reads what
 
@@ -194,6 +218,18 @@ and the run's report first, and check a claim in the code or the data before wri
   2026-11-14 and 15 such gaps came back as ESC-0044, ESC-0073 and plan-20261115T112159Z's
   questions, and the weekend-day seed gap of ESC-0073 was left for "a later seed fix".
   Making the seed plannable work is on the watchlist (W-041).
+- **Product questions go to the product's people (D-767).** Where the project names
+  `product` in `globuli.yaml` (a PM, a product owner), a question about what the
+  product should do (a rule, a behavior, a label, scope, what a criterion means) is
+  theirs, not the maintainer's: an escalation's, a notes PR's, a tester's, and your
+  own. Ask with `globuli ask --text "<question>" --about <WI|ESC|notes#N|Q-NNNN>
+  --option <a> --option <b> --meanwhile "<the default you'd pick>"`: it goes to them
+  as an issue in the knowledge repo and in their Slack channel, and their answer goes
+  to the item by itself. Give `--meanwhile` whenever the build can go on with a safe
+  default (`Build, don't wait`); leave it out only when nothing safe can be built
+  before the answer. A minor detail you still decide yourself, as above. Engineering,
+  access, infrastructure and Globuli questions stay the maintainer's. The
+  `product-question` alert says when one waits too long or they asked back.
 - Review rounds used up on Critical or High findings: a real bug gets the exact fix
   in the answer, a false finding the proof. The same failure on several items, or a
   refusal the role should allow, is a defect in Globuli: `globuli-recover`, then
@@ -223,7 +259,11 @@ are yours to merge, by the train (`globuli-change`).
   `/merge-when-ready` on the PR (D-599): the poll squash-merges it once Stage 1 marks
   it ready, unless a High or Critical finding is open (`/merge-when-ready anyway`
   merges then too), and raises a `notes-review` alert when it can't.
-  `/merge-when-ready off` withdraws it. Never for `globulus/Globuli` PRs (D-543);
+  `/merge-when-ready off` withdraws it. Where `stage1.answers_merge_at_once` is on
+  (D-794), a PR that only answers planner questions (each `Q-NNNN` turned `answered`
+  with `answered_in` and its Answer, at most `DEC-` rows appended) merges at the next
+  poll without Stage 1, so nothing reviews it: write the decision rows the answer
+  implies into it, and touch nothing else. Never for `globulus/Globuli` PRs (D-543);
 - `/approve-plan`; release scope and architecture;
 - **A sign-off waits** (D-548, `compliance.sign_offs`, a `sign-off` alert): only the
   people of the role sign, never you. Tell the maintainer in Slack with a mention who
@@ -289,6 +329,10 @@ purpose. To give a project its own subscription:
    an onboarding driver's hold; runs a limit cut off resume their sessions under it.
    Without `--use` it says which item is in use and where it is named; `--clear` goes
    back to `globuli.yaml`.
+   Before the wall (D-776): `globuli account --spares <item>,… [--switch-at <percent>]`
+   (the maintainer's word), and each 10 minutes the daemon switches by itself once the
+   item in use reaches that weekly usage (95% without `--switch-at`), to the least used
+   spare under it. `--clear-spares` stops it.
 3. Check the brief's "agents sign in with" line, then a canary for that state root
    (`globuli canary --run --i-have-approval --project <file> --state-root <dir>`,
    `--model claude-opus-5-5` while a definition names a model the account lacks, D-507).
@@ -496,8 +540,11 @@ then the driver does everything the goal needs, and nothing it doesn't.
 2. Agree what waits for them, and say it back: by default a new acceptance round,
    merging a round's bug notes PR, a change of scope, anything irreversible outside the
    project's own repos.
-3. Record the authority, the goal, the end time and what waits in one shared note
-   (`globuli note add "<…>" --link <release>`), so any session that takes over reads it.
+3. Save their orders, in their words, each with its end: `globuli driver order "<…>"
+   --until <time>` (D-986), so any session that takes over has them; and the goal and
+   what waits in one shared note (`globuli note add "<…>" --link <release>`). Queue what
+   Globuli can do without a driver: `/merge-when-ready` on each notes PR they approve
+   (D-599).
 4. Make the night run by itself: the machine kept awake (Claude Code desktop's
    keep-awake, `until: session_idle`), the session's own usage and the agents'
    accounts checked (`get_usage`, `globuli_usage`), both watchers armed (`--follow
@@ -516,8 +563,12 @@ then the driver does everything the goal needs, and nothing it doesn't.
   needs it tonight.
 - A step Claude Code's permission check refuses: once more, quoting their words of the
   handover; refused again, it waits, and the morning report lists it.
-- Every intervention gets its row in `docs/handoff/driver-interventions.md` as it
-  happens (the maintainer's checkout only).
+- Every intervention gets its record as it happens: `globuli intervene "<what>" --kind
+  <kind> --ref <ID> --minutes <n> [--decision D-NNN]` (D-968), in the store, which a
+  shared store gives every machine; `globuli interventions` lists and counts them. What
+  Globuli sees by itself it records itself (D-969): add only the rest, and why. Where
+  the command isn't there yet (an older install), the row in
+  `docs/handoff/driver-interventions.md`, as before (the maintainer's checkout only).
 - Never start what they kept for themselves, even when Globuli offers it.
 
 **When they are back, before anything else, one report:**
@@ -548,6 +599,7 @@ word:
 | `USAGE NEAR` / `USAGE OVER` | `globuli usage`: what used most. NEAR: one line to the digest. OVER: a mention, with the work items that used most and whether to pause. Never end a usage-limit pause yourself. |
 | `PAUSED` / `STILL PAUSED` | A usage-limit pause ends by itself; one by hand is the maintainer's. Say it once in the digest. |
 | `REPORT` | Publish the acceptance report (`## Acceptance report`). |
+| `DRIVER` | Who drives (`## The driver's seat`). Another session took over: stop acting. |
 
 `globuli watch --log` still streams the daemon log's lines and each alert, for a
 Claude session that wants those too.
@@ -638,6 +690,29 @@ Publish the round's `summary.html` beside it instead (D-735): the round, every b
 the testers' summaries on one small page, which can be read whole; give the full page's
 path with it.
 
+## Deploys (D-750, D-788)
+
+A deploy isn't done at "deployed": that only says Globuli pushed to the deploy branch. The
+client's pipeline still has to build it, and a deploy PR that conflicts with its base builds
+nothing (Doodle, 2026-11-18). With `upstream_review.deploy.follow` on, the brief's `deploy:`
+line and `globuli_why release` say whether each repo's deploy built and went live, and a
+deploy that can't build, fails, or starts no build is an alert. Without it, look at the
+deploy PR's mergeability and its build run on the PR's head yourself before telling anyone
+it can be tested.
+
+## Verification stages (D-782)
+
+A project's `verification` names environments (a local stack or a remote deployment)
+and stages. A remote environment with `setup` lines waits for people to do them: the
+brief lists it with the lines. Once the maintainer says they are done, `globuli verify
+--confirm-setup <environment>`; never confirm what nobody said was done. `globuli verify
+--stage <name>` queues a run for this machine's daemon (seed, the smoke tester, then the
+cleanup and its check), and `globuli verify --status --stage <name>` or `globuli_verify`
+shows its flows and its cleanup. A failed cleanup or check locks the environment with an
+alert: tell the maintainer the run's tag and the log the alert names; `globuli verify
+--unlock <environment>` only after they say what carries the tag is removed. Remote
+environments are other people's systems: never run a stage there they didn't ask for.
+
 ## Dashboard
 
 Where the project stands at a glance (D-422): the phase, the release's progress, the work
@@ -723,6 +798,23 @@ A `soup-vulnerability` alert names versions with known vulnerabilities no review
   open Claude Code session while the canary's hooks are planted can fail the canary:
   on 2026-11-05 three watchers ended during Doodle's canary and each reply went
   through.
+- **A canary over SSH needs the maintainer connected for its whole run** (D-935). On a Mac
+  reached over SSH, the agents' Claude item is read from the login keychain, which only a
+  live SSH session that ran `security unlock-keychain` (`~/ssh-login.sh`) can read. This
+  session's own shell can't, even after that. So a canary runs from the maintainer's
+  Terminal tab while they stay connected and send nothing to an open session (about ten
+  minutes), or at the Mac itself. Never start one as they leave. A Terminal tab dies with
+  the connection and kills the canary midway, leaving its plants in the real config:
+  `globuli canary --restore --i-have-approval --state-root <dir>` takes them out. Each
+  connection is a new SSH session that must unlock the keychain again: check with
+  `security show-keychain-info ~/Library/Keychains/login.keychain-db` in the tab first.
+  Started where it is locked, every agent ends `not_started`, the canary fails and the
+  gate shuts until one passes. Plan the go-live and its canary for a time the
+  maintainer is there. On 2026-12-02 IvERP's go-live canary started at 06:42Z as the
+  maintainer left; it died at 06:43Z with the connection, and its plants fired on his
+  next messages. The rerun at 07:18Z started in the connection he had opened at 07:15Z,
+  before `~/ssh-login.sh` ran there: it read no keychain and shut IvERP's gate until he
+  unlocked it and a third run passed at 07:33Z.
 - **Additive and non-breaking** (2026-11-09; widened 2026-11-11): everything built for
   Globuli keeps every existing install and project running as it did. New keys and
   stored fields are optional; migrations are harmless to older readers; there are no
@@ -808,6 +900,37 @@ A `soup-vulnerability` alert names versions with known vulnerabilities no review
   ("merge X now"). A notes PR still in Stage 1 is named without a link, or with
   "don't merge yet" up front: IvERP-knowledge#21 was merged three minutes after a
   link, before Stage 1 read it.
+- **A doomed round is cancelled at once** (D-810, 2026-11-18). Watch for anything that will
+  move a preparing round's head before the round is ready: a merge, an upstream sync, or an
+  upstream PR about to merge. When you see it, cancel the round and start it again on the
+  new head that minute, on the maintainer's standing word, or ask that minute. Never let it
+  run to see what happens.
+  - Round 13 of Doodle 9.1.0 ran for 36 minutes after WI-0197's upstream merge had already
+    doomed it (DI-152). The maintainer: "why on earth would we waste 2 hrs of preparing for
+    something that wont even run".
+- **An answer settles its question and nothing more** (D-810, 2026-11-19). Your answer to a
+  planner's question decides what was asked. Anything wider (other screens, other files, a
+  layout change) is a new question for the maintainer, not a line in the answer.
+  - Q-0140 asked where the header card's 6 px go. The answer also asked to drop the list
+    page's and the builder's own scroll regions, a layout change. The planner stopped
+    again on Q-0141, which cost about an hour (DI-165, DI-166).
+- **A default comes from the criterion and its decisions** (D-810, 2026-11-19). Before you
+  propose a default for a bug or a rule question, read the criterion it names and the
+  decisions about it (`grep` the knowledge repo for its DEC- rows). A default that
+  contradicts them is no default.
+  - Round 14's bug 9: "disabled" contradicted FR-0020 AC-1 and DEC-0269 ("Save changes with
+    nothing changed is enabled and saves"). The maintainer corrected it (DI-169).
+- **Every time comes from the record** (D-810, 2026-11-19). A time in a DI row, a report or
+  a post-mortem comes from an event, a run record, GitHub or git. It is never an
+  estimate. A time you can't find is "not known".
+  - DI-169 to DI-171 were written with estimated times and had to be corrected from the
+    events (DI-173).
+- **A fix by hand gets its upstream PR in the same step** (D-810, 2026-11-19). When you push
+  a fix to a release of a repo with an upstream side, open its draft upstream PR at once:
+  the release commit cherry-picked onto the upstream base, as the repo's item PRs are.
+  Where D-809 is on, Globuli opens it for you.
+  - The night's three fixes (svc-time-flow a0dc95bf, web-phoenix aa98e6b0 and 4e9ae27c)
+    waited until the maintainer asked ("Yes open draft prs", DI-168).
 - Check your own usage (`get_usage`) at each wake. At 95% of the weekly limit, write a
   handoff, `docs/handoff/<date>-maintainer-handoff.md`, in the shape of the one of
   2026-10-23, so that a session on another subscription can take over (the maintainer's

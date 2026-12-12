@@ -164,6 +164,15 @@ maintainer wants a check now and accepts the load.
   it is published: publish it as a Claude Artifact (`globuli-operate`, "Acceptance
   report"), record it with `globuli acceptance <X.Y.Z> --published <url>`, and give the
   maintainer the link.
+- **What no local stack can show (D-991).** The report and the brief list each criterion
+  Feature QA marked `not-local` that nobody has seen working, with its note on where it
+  can be shown. Go there before the release ships: is the CI run the note names there at
+  all, and green on a commit of the release? Tell the maintainer what you found. A record
+  needs evidence that shows every case of the criterion, never that a workflow file
+  exists: `globuli acceptance <X.Y.Z> --shown <ref> --evidence <link> --head <sha>`, with
+  `--by` for whoever saw it. With `acceptance.hold_on_not_local` the release is not
+  accepted until each is. IvERP 0.5.2: two such lines stood in the reports of two rounds
+  while the repo's workflows were switched off, and the Windows build had never run.
 - **Small fixes during a round are the session's** (the maintainer, 2026-10-15 and
   2026-10-23): a stale test, a label or a small bug on the release gets a PR from the
   release branch, the tests that cover it and a squash-merge, without the pipeline or
