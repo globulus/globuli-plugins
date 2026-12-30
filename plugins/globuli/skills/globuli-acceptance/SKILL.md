@@ -76,11 +76,14 @@ raise Safari or Firefox as a gap, and plan no work for them.
 - They end with "Done testing" on the page or `/acceptance-done` on the release PR.
   For them, on their word only:
   `globuli acceptance <release> --done --project $GLOBULI_PROJECT`. A session's `--done`
-  is refused by the auto-mode classifier without that word (Doodle 9.0.0, 2026-10-29):
+  is refused by the auto-mode classifier without that word (Globex 9.0.0, 2026-10-29):
   ask them, never work around it.
 - **Bugs fixed by hand** don't go to a planner: mark each, before the round's notes PR
   merges, with `globuli acceptance <release> --handled-by <repo>#<n> --bug <N>[,<N>]…
-  --project $GLOBULI_PROJECT` (D-474), the numbers as the round's note lists them. A notes
+  --project $GLOBULI_PROJECT` (D-474), the numbers as the round's note lists them (the
+  summary and report pages show the same ones); read the titles it prints. A bug that
+  needs no fix: `--handled-by not-a-bug --why "<reason>"`, or the ID that settles it
+  (`DEC-`, `DO-`, `Q-`; `BL-` for later). A wrong mark: `--handled-by none` (D-1027). A notes
   PR whose change is built already: `globuli stage1 <notes-PR> --built-by <repo>#<n>…`
   (D-475).
 - **No time to test now? Testers first (D-265).** "Start the testers now" on the page,
@@ -106,7 +109,7 @@ maintainer leaves unpassed or noted since once "Done testing" comes (D-265).
 `acceptance.max_criteria_per_tester` caps a group's criteria (D-720): more groups than
 `max_testers` where needed, those past `concurrency.acceptance_testers` (3) queued; the
 event that starts them says the groups and their sizes. Without it a group can be too big
-to finish: Doodle's acceptance-9.1.0-r6 gave one tester 245 and it left 126 blocked.
+to finish: Globex's acceptance-9.1.0-r6 gave one tester 245 and it left 126 blocked.
 With `acceptance.decided_differences: true` each group also gets `decided.md` beside its
 results, the decisions and plan lines that allow a difference for its criteria; a
 difference one of them allows is no failure (D-721).
@@ -129,7 +132,7 @@ maintainer wants a check now and accepts the load.
 
 ## The report and the bugs
 
-- When there is anything to note: a notes PR on `globulus/IvERP-knowledge`, branch
+- When there is anything to note: a notes PR on the project's knowledge repo, branch
   `notes/acceptance-<release>-r<n>`, with the maintainer's notes verbatim and each
   confirmed bug with steps, expected and actual. A summary goes to the release PR and
   the digest channel. The QA stack goes down; the manual stack stays until the release
@@ -146,7 +149,7 @@ maintainer wants a check now and accepts the load.
     costs a second pass.
   - Put the commit on the notes branch as soon as the report opens the PR.
 
-  On IvERP-knowledge#12 (2026-10-23), two pushes each cost a pass: the feedback came 6 s
+  On Acme-knowledge#12 (2026-10-23), two pushes each cost a pass: the feedback came 6 s
   after the synthesizer started, then a release-file line Stage 1 had proposed (W-027).
 - Stage 1 reads the notes PR at once and comments when to merge. The merge is the
   maintainer's: tell them, with a mention, when Stage 1 has marked it ready and not
@@ -171,7 +174,7 @@ maintainer wants a check now and accepts the load.
   needs evidence that shows every case of the criterion, never that a workflow file
   exists: `globuli acceptance <X.Y.Z> --shown <ref> --evidence <link> --head <sha>`, with
   `--by` for whoever saw it. With `acceptance.hold_on_not_local` the release is not
-  accepted until each is. IvERP 0.5.2: two such lines stood in the reports of two rounds
+  accepted until each is. Acme 0.5.2: two such lines stood in the reports of two rounds
   while the repo's workflows were switched off, and the Windows build had never run.
 - **Small fixes during a round are the session's** (the maintainer, 2026-10-15 and
   2026-10-23): a stale test, a label or a small bug on the release gets a PR from the
@@ -179,6 +182,32 @@ maintainer wants a check now and accepts the load.
   asking first; then say what was merged. A release check's failure fixed this way gets
   `--handled-by` (`globuli-operate`). Scope, plan approvals, notes PRs, the release PR
   and anything large stay the maintainer's.
+- **The fast lane after a round (D-766), the driver's step.** Once the report is written
+  and before the notes PR merges, sort the round's bugs into three and offer the split
+  to the maintainer in one message, a line per bug with its route and why:
+  1. **By hand, now:** a small fix whose criterion already says what is expected, in
+     one repo, a few lines, with a test that covers it (a label, a plural, a focus, a
+     width, a seed value). Fix it on the release branch, run the analyzer or type
+     check and the tests that cover it, push, then
+     `globuli acceptance <X.Y.Z> --handled-by <repo>@<sha> --bug <N>`.
+  2. **Fast lane:** a real fix whose criterion stands as written but needs the
+     pipeline (a service's logic, several files):
+     `globuli acceptance <X.Y.Z> --handled-by fast-lane --bug <N>[,<N>]…` plans it at
+     once, through the small path when it fits (D-758), and the notes' merge plans it
+     no second time. The round's own notes PR doesn't pause its items, held or not
+     (D-768); check they started, and resume one paused before D-768 with
+     `globuli resume WI-NNNN`.
+  3. **Notes:** a rule question (two criteria disagree, a criterion the product can't
+     meet as written, a seed difference), a bug that names no criterion, or anything
+     only the maintainer can decide. It stays with the notes PR, as before.
+
+  Before calling a bug a hand fix, read the decisions that touch it: a later one may
+  make it no bug. Read
+  Stage 1's draft on the notes PR too: its decisions settle rule questions, and a bug
+  it already decided the maintainer's way is no fast-lane bug. The maintainer's yes
+  covers the split as offered; then fix and mark, and say which commit fixed which bug.
+  On 2026-11-17 the maintainer held a round's notes for other testers' feedback, which
+  would have left all 18 bugs waiting; the driver fixed three by hand within the hour.
 - Then `globuli-postmortem`: a snapshot at the end of the round, and the round in the
   write-up. That skill is the source checkout's: from an install, tell the maintainer
   the round ended, and record what went wrong in Globuli as observations.
@@ -193,6 +222,12 @@ maintainer wants a check now and accepts the load.
 - A session's permission check refuses `gh pr merge` on a release PR, and that is
   right: don't work around it (no other command, no API call, no hand-off to a
   subagent). Say it is theirs and wait.
+- With `release_record.before_release` on (D-790), the release PR carries Globuli's
+  verification comment and the status `globuli/verification`: say "verified N of M"
+  with the merge, and name the reasons still open (`globuli_trace` without `ref`
+  gives the counts). A red status doesn't stop the maintainer unless the repo
+  requires it; say it is red, and never call a criterion verified that the record
+  doesn't.
 - Once it is merged, the poll marks the version released and closes a round of it
   still open (D-278), unless its maintainer pressed "Done testing": that one reports.
   A closed round's failed criteria come as one alert, by ID.

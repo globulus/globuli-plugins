@@ -21,7 +21,7 @@ to answer an escalation and resolved a merge conflict before the person had said
 For the session that runs Globuli for the maintainer. A subagent, or a session asked
 only to change Globuli, does not operate it: in Globuli's source checkout, `CLAUDE.md`'s
 hard rules stand for those (the maintainer's checkout only).
-Globuli's MCP server gives thirteen read tools, which change nothing. Its maintainer tools
+Globuli's MCP server gives read tools, which change nothing. Its maintainer tools
 (`globuli_answer`, `globuli_pause`, `globuli_resume`, `globuli_plan`, `globuli_acceptance`,
 `globuli_notify`, `globuli_approve`) are switched off, so **this session acts through the CLI**:
 `globuli …` on the PATH. It finds the project and its roots by itself (D-592: `--project`,
@@ -93,7 +93,7 @@ memory dies with it, so what the next one needs is in the seat:
   watch): stop acting on the project, also on GitHub, which Globuli can't block. Only the
   maintainer's word takes the seat back: `globuli driver on --take-over`.
 
-On 2026-12-10 at 22:02Z IvERP's driver was killed with its watches: a notes PR stood ready
+On 2026-12-10 at 22:02Z Acme's driver was killed with its watches: a notes PR stood ready
 for 10 h 13 min, and the orders for the night were gone with the session.
 
 ## Which tool reads what
@@ -115,6 +115,16 @@ for 10 h 13 min, and the orders for the night were gone with the session.
 | Stage 1 per notes PR: state, critic round, fix loop, runs | `globuli_notes` |
 | A notes PR's critic findings in full, with the synthesizer's and the re-check's answer to each | `globuli_notes` (`id`: `notes#N`; `round` for one critic round) |
 | What happened, by time | `globuli_events` (`item`, `since`, `all: true`) |
+| What people did by hand, with counts by kind | `globuli_interventions` (`days`, `kind`) |
+| What a decision did here and since when it is live | `globuli_decisions` (`ids`, `days`) |
+| What Globuli can do that this project hasn't switched on | `globuli_decisions` (`unused: true`, `days`) |
+
+Every new behaviour of Globuli is a setting that is off until the project's
+`globuli.yaml` names it, and the brief's part 5 counts those of the last 30 days
+(D-1034). After an upgrade, and when something goes wrong here twice, read that list
+(`globuli decisions --unused`): offer the maintainer the settings that answer what
+happened, each with its incident, and switch on only what they say, by a PR on the
+project's `globuli.yaml` once every machine runs the release that knows the key.
 
 Without the tools, `globuli status` has the counts, the queue, the pauses and the load
 in short. A read none of them gives is a change to Globuli (`globuli-change`), not a
@@ -163,7 +173,7 @@ and the run's report first, and check a claim in the code or the data before wri
   answers naming the commit; it refuses, changing nothing, what the plan checks would.
   For any other plan change, amend `specs/WI-NNNN/plan.md` on the item's branch, in a
   worktree of your own from the product checkout (after a fetch,
-  `git -C ~/Documents/GitHub/IvERP/IvERP worktree add <dir> origin/<branch>`), never
+  `git -C <product checkout> worktree add <dir> origin/<branch>`), never
   in `/Users/Shared/Globuli`: rows in `## Files` marked "(maintainer, ESC-NNNN)", a line
   under "Stop-and-ask items included" for a contract or shared change, and the header's
   `Covers` or `Depends on` if they change (the poll re-reads `Depends on` until coding
@@ -187,8 +197,8 @@ and the run's report first, and check a claim in the code or the data before wri
   part with the prototype first (the served prototype at its pin, the screen, the
   component), and bring it to the maintainer with what differs. On 2026-11-13 the
   driver, settling a Stage 1 critic finding on notes PR #305 for him, wrote DEC-0195:
-  the shared create panel stays web-phoenix's. No planner ported the prototype's
-  Meeting panel from then on, and Feature QA measured it on 2026-11-15 (WI-0147:
+  the shared create panel stays globex-web's. No planner ported the prototype's
+  Details panel from then on, and Feature QA measured it on 2026-11-15 (WI-0147:
   0.168 against the 0.005 gate). It cost a decision (DEC-0235), a notes PR that paused
   two items and a new item at the end of 9.1.0.
 - **An open product question is settled when you find it** (D-453): a criterion no plan
@@ -204,7 +214,7 @@ and the run's report first, and check a claim in the code or the data before wri
   pause the item (`globuli pause WI-NNNN`) until the planning that makes the new item
   has made it, then resume: Feature QA leaves that part to the new item (D-710), which
   it can only do once the item exists. Without the pause its Feature QA runs and fails
-  the same finding again. On 2026-11-15 ESC-0072 gave WI-0147's Meeting panel to a new
+  the same finding again. On 2026-11-15 ESC-0072 gave WI-0147's Details panel to a new
   item at 17:43Z; Feature QA ran at 17:47Z and failed F-01 again ($3.88), as no item
   existed to leave it to.
 - **A gap in the QA stack's seed or stand-in is fixed at once (D-738).** When Feature
@@ -249,9 +259,9 @@ are yours to merge, by the train (`globuli-change`).
   reloaded onto merges no approver approved. It keeps running on them. Bring him the
   PRs the alert names: he approves them on GitHub, or has them reverted and the
   checkout taken back.
-- merging the release PR, notes PRs and anything large in `globulus/IvERP` and
-  `globulus/IvERP-knowledge`: give the order when several depend on each other.
-  **A small IvERP fix is yours** (a stale test, a label, a small bug; the maintainer,
+- merging the release PR, notes PRs and anything large in the product's repos and
+  its knowledge repo: give the order when several depend on each other.
+  **A small product fix is yours** (a stale test, a label, a small bug; the maintainer,
   2026-10-15 and 2026-10-23): branch from the release, run the tests that cover it,
   open the PR, squash-merge it and say what was merged. Mark it where it applies:
   `globuli release-check --handled-by` or `globuli done` (below);
@@ -296,7 +306,7 @@ Their decisions, carried out as given (D-612):
   on every new feature") and part of it needs what you lack (an account, a URL, a
   client's endpoint), stop and ask them, naming what blocks it and what it needs.
   Never carry out a narrower version: a line in a PR body is not asking. On
-  2026-11-03 doodle-knowledge#254 left out three of the decided features, said only
+  2026-11-03 globex-knowledge#254 left out three of the decided features, said only
   in its body, and a contract merged with no person's approval.
 - **A step handed to you for the night gets done.** Before they leave, name each way it
   can still stop (a gate, a head that moves, a hook) and get, while they are awake,
@@ -306,7 +316,7 @@ Their decisions, carried out as given (D-612):
 - **Scope from its source.** Before a re-plan or a statement of what a release holds,
   read the product's requirements from their source (the link the knowledge repo's
   `inputs/` notes record), not only the knowledge repo's `prd/` copy; compare their
-  dates and say which version you rely on. On 2026-11-06 Doodle 9.1.0 was re-planned
+  dates and say which version you rely on. On 2026-11-06 Globex 9.1.0 was re-planned
   from a copy of 2026-10-28, without the mobile work the source had added since.
 
 ## Two daemons, two subscriptions (D-423, D-508)
@@ -343,7 +353,7 @@ Codex (D-541): an OpenAI API key, not a subscription. The maintainer stores it a
 
 Still shared on one machine: the load gate (D-193), so lower the second project's
 `overrides.limits.concurrency`; the Claude CLI, so after its update each state root's
-canary gate needs its own canary; the disk. IvERP's line (`main`) has none of this
+canary gate needs its own canary; the disk. Acme's line (`main`) has none of this
 until brownfield is merged into it: there, the machine's item is the only one.
 
 ## Pause and resume
@@ -355,7 +365,7 @@ until brownfield is merged into it: there, the machine's item is the only one.
 - **A pause the maintainer asks for is `globuli pause --now`** (D-298, D-612): it also
   stops the runs at work, which count as interrupted, not failed, and run again after
   the resume. A plain pause lets them finish and spend on work that may be thrown
-  away. Say so when you leave a run going on purpose. On 2026-11-03 Doodle was paused
+  away. Say so when you leave a run going on purpose. On 2026-11-03 Globex was paused
   without `--now` after "don't go on", and WI-0025's coder ran on.
 - A CLI's usage-limit pause ends by itself at the reset time. End it early
   (`globuli resume --cli claude --project …`, `--cli codex` for Codex's) only once
@@ -390,7 +400,7 @@ until brownfield is merged into it: there, the machine's item is the only one.
   (D-264; `--finding F-01` for one failure of several). Planning then plans nothing for
   it and later checks list it as known, until a check runs on a head with the PR's
   merge. If the output names a work item already planned for it, tell the maintainer:
-  they `/abandon` it on its PR if the PR replaces it (IvERP #134 and WI-0112 fixed one
+  they `/abandon` it on its PR if the PR replaces it (Acme #134 and WI-0112 fixed one
   stale test twice on 2026-10-15).
 
 ## Giving Globuli notes (D-634)
@@ -425,7 +435,7 @@ during a build, ask which requirements it could touch, and say so to the maintai
 For one filed anyway, watch its first synthesis (`globuli_notes`, the
 `change-proposal` alert). Close it at once when it pauses an item on the critical
 path, and tell the maintainer. Incident: 2026-11-11 22:13Z, the driver filed
-Doodle's Slite engineering digest by `globuli intake` as notes#294 while 9.1.0's web
+Globex's wiki engineering digest by `globuli intake` as notes#294 while 9.1.0's web
 chain built. By 22:35Z its synthesis had changed FR-0001, FR-0026 and FR-0076 and
 paused WI-0026, WI-0027, WI-0035 and WI-0046, the head of the critical path, as the
 maintainer left for the night. It was closed at 22:36Z, and the items moved again
@@ -433,13 +443,13 @@ at 22:37Z.
 
 **A knowledge PR that is no note goes out from Globuli's own account.** That covers
 the stack kit (`stack/`), `globuli.yaml`, standards and repo rules. Open it as the
-project's `accounts.github.login` (Doodle's is `gordan-glavas-codecons`), never as the
+project's `accounts.github.login` (Globex's is `globex-bot`), never as the
 maintainer's own login, whatever it holds and whether or not a release builds. Stage 1
 reads every PR of the maintainer's login as a note, and its synthesis may edit
 requirements from what it finds there. Name the login with `GH_TOKEN=$(gh auth token
 --user <login>) gh pr create …`. Incident: 2026-11-13 23:18Z, the driver opened
-Doodle's QA seed of the prototype's demo data (`stack/`, a persona hint) as globulus,
-doodle-knowledge#306, while 9.1.0's UI items built overnight. By 23:36Z its synthesis
+Globex's QA seed of the prototype's demo data (`stack/`, a persona hint) as globulus,
+globex-knowledge#306, while 9.1.0's UI items built overnight. By 23:36Z its synthesis
 had edited FR-0093, FR-0094, FR-0095, FR-0098 and FR-0100, blocked on three
 questions, and paused WI-0119 to WI-0128, four of them in the batch on the critical
 path. It was closed at 23:40Z, and the seed came back alone as #307 from the
@@ -453,7 +463,7 @@ access to the knowledge repo.
 - **A person must act** (merge, decide, test, approve): chat alone gets missed, so also
   post to Slack with a mention:
   `globuli notify --mention "<text>"`.
-  Say exactly what to do and when ("merge IvERP-knowledge#7 now: Stage 1 marked it
+  Say exactly what to do and when ("merge Acme-knowledge#7 now: Stage 1 marked it
   ready"). Globuli's own alerts that wait for them carry the mention (D-200): repeat none.
 - **Everything built for Globuli stays in front of the maintainer until it is live and
   released, or dropped** (D-687). Every status reply ends with a "Built, not live yet"
@@ -466,7 +476,7 @@ access to the knowledge repo.
   the next status reply. Incident: D-675 (globulus/Globuli#751, a repo's pinned Node)
   was built on 2026-11-11 at 21:13Z and held back for a canary nobody asked the
   maintainer to approve. It sat on the driver's follow-up list for 20 hours and went
-  conflicting, while web-phoenix#2350 stayed open because of the missing pin. The
+  conflicting, while globex-web#2350 stayed open because of the missing pin. The
   maintainer found it only by asking on 2026-11-12 at 17:30Z.
 - **Every Globuli go-live is followed by a release and the maintainer's target**
   (D-687). Other machines on a shared store run only what is published, and a new
@@ -500,12 +510,12 @@ access to the knowledge repo.
   in Slack. `globuli_notes` (`id`) gives the findings and the answers to each. The
   maintainer checks that the loop works before trusting it unattended.
 - **A PR link is a call to act** (D-612). Link a PR only when it is the maintainer's to
-  act on now, with the action in the same line ("merge IvERP-knowledge#22 now").
+  act on now, with the action in the same line ("merge Acme-knowledge#22 now").
   Name a PR that is still in work (Stage 1 running, checks pending) without a link,
-  or begin with "don't merge yet". On 2026-11-08 IvERP-knowledge#21 was linked as
+  or begin with "don't merge yet". On 2026-11-08 Acme-knowledge#21 was linked as
   "open, I'll tell you when it's ready" and merged 3 minutes later, before Stage 1
   had read it; Stage 1 moved to #22.
-- **Full links.** Write `[globulus/IvERP-knowledge#20](https://github.com/globulus/IvERP-knowledge/pull/20)`,
+- **Full links.** Write `[acme/Acme-knowledge#20](https://github.com/acme/Acme-knowledge/pull/20)`,
   never a bare `#20`: a client links a bare number to the repository of the session's
   own checkout, which is Globuli, not the product (2026-11-07).
 - **Before you offer a merge, check it can merge** (D-612). `gh pr view <n> --repo
@@ -578,7 +588,7 @@ then the driver does everything the goal needs, and nothing it doesn't.
 - What waits for them.
 - The night's interventions (their DI rows), as the postmortem's first material.
 
-Incident: 2026-11-15 the maintainer handed Doodle's 9.1.0 round 8 over for the night at
+Incident: 2026-11-15 the maintainer handed Globex's 9.1.0 round 8 over for the night at
 22:56Z ("you have the authority to do everything needed"). The evening before had
 needed three permission prompts answered one at a time (planning cancels, a squash
 merge), each holding the line until the maintainer replied.
@@ -625,14 +635,14 @@ goes quiet once that one moves on:
    re-armed at each expiry;
 2. `globuli watch --until-event --project <its globuli.yaml>` as a background task,
    re-armed from its last line at each wake; for another project with its
-   `--state-root` too: Doodle's is `~/.doodle`.
+   `--state-root` too: Globex's is `~/.globex`.
 
 A filter between the watch and the Monitor must pass each line on as it comes: `sed
 -l` (macOS) or `sed -u` (GNU), `grep --line-buffered`, `awk` with `fflush()`.
 Without it the lines wait in the pipe's buffer and the Monitor stays silent while
 the watch prints (2026-11-07, D-612).
 
-At each wake, check that both still run before anything else. On 2026-10-28 Doodle's
+At each wake, check that both still run before anything else. On 2026-10-28 Globex's
 build started with neither: one watcher of WI-0001's coder run alone, which ended
 when the item went to review.
 
@@ -645,7 +655,7 @@ the open PRs into the upstream trunk of each repo (`gh pr list --base <trunk> --
 open`) and leave each one that waits for its checks with a merge of its own armed,
 or say why it waits. On 2026-11-14 the driver ended its turn after the ETA fix
 (D-705, D-706) with neither watcher armed: ESC-0045, on 9.1.0's critical path,
-waited unanswered, and svc-time-flow #30 to #33 waited unmerged (#30 mergeable since
+waited unanswered, and globex-api #30 to #33 waited unmerged (#30 mergeable since
 09:40Z), until the maintainer asked why nobody was watching.
 
 **A `WASTE` line** is an agent's run that is going to waste, or a step that will pay
@@ -683,7 +693,7 @@ Artifact tool with `file_path` its `index.html` and `files` each map of its
 with a mention. A session without the Artifact tool gives them the folder's path.
 `globuli acceptance <X.Y.Z> --report` writes it again.
 Read the whole page before you publish it: the Artifact tool publishes nothing it
-has not seen. A page too large to read in full (round 3 of IvERP 0.4.0: 385 KB, about
+has not seen. A page too large to read in full (round 3 of Acme 0.4.0: 385 KB, about
 80k tokens of criteria, verdicts and bugs) is not published: give the maintainer its
 path and say why (D-612).
 Publish the round's `summary.html` beside it instead (D-735): the round, every bug and
@@ -694,7 +704,7 @@ path with it.
 
 A deploy isn't done at "deployed": that only says Globuli pushed to the deploy branch. The
 client's pipeline still has to build it, and a deploy PR that conflicts with its base builds
-nothing (Doodle, 2026-11-18). With `upstream_review.deploy.follow` on, the brief's `deploy:`
+nothing (Globex, 2026-11-18). With `upstream_review.deploy.follow` on, the brief's `deploy:`
 line and `globuli_why release` say whether each repo's deploy built and went live, and a
 deploy that can't build, fails, or starts no build is an alert. Without it, look at the
 deploy PR's mergeability and its build run on the PR's head yourself before telling anyone
@@ -796,7 +806,7 @@ A `soup-vulnerability` alert names versions with known vulnerabilities no review
   going silent if one must keep running; confirm in one line; then reply to nothing
   until they write again, and re-arm the watchers then. A message that reaches an
   open Claude Code session while the canary's hooks are planted can fail the canary:
-  on 2026-11-05 three watchers ended during Doodle's canary and each reply went
+  on 2026-11-05 three watchers ended during Globex's canary and each reply went
   through.
 - **A canary over SSH needs the maintainer connected for its whole run** (D-935). On a Mac
   reached over SSH, the agents' Claude item is read from the login keychain, which only a
@@ -810,10 +820,10 @@ A `soup-vulnerability` alert names versions with known vulnerabilities no review
   `security show-keychain-info ~/Library/Keychains/login.keychain-db` in the tab first.
   Started where it is locked, every agent ends `not_started`, the canary fails and the
   gate shuts until one passes. Plan the go-live and its canary for a time the
-  maintainer is there. On 2026-12-02 IvERP's go-live canary started at 06:42Z as the
+  maintainer is there. On 2026-12-02 Acme's go-live canary started at 06:42Z as the
   maintainer left; it died at 06:43Z with the connection, and its plants fired on his
   next messages. The rerun at 07:18Z started in the connection he had opened at 07:15Z,
-  before `~/ssh-login.sh` ran there: it read no keychain and shut IvERP's gate until he
+  before `~/ssh-login.sh` ran there: it read no keychain and shut Acme's gate until he
   unlocked it and a third run passed at 07:33Z.
 - **Additive and non-breaking** (2026-11-09; widened 2026-11-11): everything built for
   Globuli keeps every existing install and project running as it did. New keys and
@@ -827,27 +837,27 @@ A `soup-vulnerability` alert names versions with known vulnerabilities no review
   checkout only).
 - **Never bring back a decided blocker** (2026-11-11): before you name a blocker,
   check that the maintainer hasn't already decided it away: a setting
-  (`upstream_review.ci.ignore`), an answer, a note. The driver raised svc-time-flow's
+  (`upstream_review.ci.ignore`), an answer, a note. The driver raised globex-api's
   failed SonarCloud gates again after the maintainer had said to ignore SonarCloud:
   "ignore sonarcloud, I told you that".
 - **Build against a known shape; don't wait for it** (2026-11-11). When work only
   waits for something whose shape is known (a backend built but not deployed, a schema
   we wrote), build against it now, within the client's conventions, and switch over
   when the real thing lands. Offer "wait for X" only when what would be built truly
-  depends on facts nobody has. The driver proposed deploying svc-time-flow before
-  building TimeFlow's web; the maintainer: "why do we wait all the time for something
+  depends on facts nobody has. The driver proposed deploying globex-api before
+  building Globex's web; the maintainer: "why do we wait all the time for something
   that we absolutely know what it would look like".
 - **Whose item it is comes from the record** (2026-11-11): read the item's `machine:`
   line (`globuli_item`) and who asked for it before you name its owner. The driver
-  called WI-0090, the maintainer's own BL-0894 fix, Celia's.
+  called WI-0090, the maintainer's own BL-0894 fix, Robin's.
 - **A background agent of yours is checked at each wake** (2026-11-11). When it
   should have reported and hasn't, look at what it left: its files and its last
-  output. One that stopped halfway is restarted or reported, never left. Doodle's
-  Slite digest agent stopped halfway on 2026-11-11, and nobody noticed for hours.
+  output. One that stopped halfway is restarted or reported, never left. Globex's
+  wiki digest agent stopped halfway on 2026-11-11, and nobody noticed for hours.
 - **No silent scope cuts** (2026-11-03): when the maintainer decides something whole,
   never leave part of it out because something is missing (an account, a URL, an
   endpoint). Stop and ask, naming what blocks it. A note in a PR body is not asking:
-  doodle-knowledge#254 left the upstream PRs and the upgrade out that way, and a
+  globex-knowledge#254 left the upstream PRs and the upgrade out that way, and a
   contract merged with no human.
 - **A pause the maintainer asks for is `globuli pause --now`** (2026-11-03): plain
   `pause` lets running agents finish and spend tokens on work that may be thrown away
@@ -860,7 +870,7 @@ A `soup-vulnerability` alert names versions with known vulnerabilities no review
 - **Re-read requirements from their source** (2026-11-06): asked to re-read the PRD
   or the designs, fetch the current source through its link in the knowledge repo's
   `inputs/` notes, compare its date with the repo's snapshot, and say which version
-  a statement rests on. A re-plan of Doodle 9.1.0 from the stale `prd/` snapshot
+  a statement rests on. A re-plan of Globex 9.1.0 from the stale `prd/` snapshot
   left out the mobile app.
 - **A step delegated for the night gets done** (2026-11-06): before the maintainer
   leaves, name every way it can still stop (a gate, a head that moves, a hook) and
@@ -875,7 +885,7 @@ A `soup-vulnerability` alert names versions with known vulnerabilities no review
   get the allow rules for any command the auto-mode classifier stops (a
   `/merge-when-ready` comment, a merge): only the maintainer adds permission rules.
   Incident: on 2026-11-13 the driver built the QA seed the UI items needed
-  (doodle-knowledge#307) at 00:20Z, stopped at gh-guard and the classifier, and left
+  (globex-knowledge#307) at 00:20Z, stopped at gh-guard and the classifier, and left
   the merge to the morning. Batch B-0007's Feature QA ran without it, escalated
   (ESC-0043), and the night was lost. The maintainer: "Why haven't you done it
   yourself, I told you to take care of everything?"
@@ -893,19 +903,19 @@ A `soup-vulnerability` alert names versions with known vulnerabilities no review
   checks and rounds: they run on the machine that asked, and wait for it (D-696). Never
   unpause, move or run another person's item on the maintainer's Mac, and never
   describe the project as running "on" one Mac. On 2026-11-11 WI-0090, the
-  maintainer's own fix, waited 10 h on Celia's Mac, given to it while it upgraded
+  maintainer's own fix, waited 10 h on Robin's Mac, given to it while it upgraded
   itself: "her items are her items, her work is hers, mine is mine, just on the same
   project".
 - **A PR link means "act now"** (2026-11-08): give a link only with the action
   ("merge X now"). A notes PR still in Stage 1 is named without a link, or with
-  "don't merge yet" up front: IvERP-knowledge#21 was merged three minutes after a
+  "don't merge yet" up front: Acme-knowledge#21 was merged three minutes after a
   link, before Stage 1 read it.
 - **A doomed round is cancelled at once** (D-810, 2026-11-18). Watch for anything that will
   move a preparing round's head before the round is ready: a merge, an upstream sync, or an
   upstream PR about to merge. When you see it, cancel the round and start it again on the
   new head that minute, on the maintainer's standing word, or ask that minute. Never let it
   run to see what happens.
-  - Round 13 of Doodle 9.1.0 ran for 36 minutes after WI-0197's upstream merge had already
+  - Round 13 of Globex 9.1.0 ran for 36 minutes after WI-0197's upstream merge had already
     doomed it (DI-152). The maintainer: "why on earth would we waste 2 hrs of preparing for
     something that wont even run".
 - **An answer settles its question and nothing more** (D-810, 2026-11-19). Your answer to a
@@ -929,7 +939,7 @@ A `soup-vulnerability` alert names versions with known vulnerabilities no review
   a fix to a release of a repo with an upstream side, open its draft upstream PR at once:
   the release commit cherry-picked onto the upstream base, as the repo's item PRs are.
   Where D-809 is on, Globuli opens it for you.
-  - The night's three fixes (svc-time-flow a0dc95bf, web-phoenix aa98e6b0 and 4e9ae27c)
+  - The night's three fixes (globex-api a0dc95bf, globex-web aa98e6b0 and 4e9ae27c)
     waited until the maintainer asked ("Yes open draft prs", DI-168).
 - Check your own usage (`get_usage`) at each wake. At 95% of the weekly limit, write a
   handoff, `docs/handoff/<date>-maintainer-handoff.md`, in the shape of the one of
